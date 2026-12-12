@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Space Storie">
+
+<title>Space Storie · Quotation Maker</title>
+<style>
+:root{--ink:#1d2923;--muted:#748078;--line:#e3e9e4;--paper:#f5f7f4;--green:#244c3b;--green2:#dce9df;--gold:#b18b51;--white:#fff;--danger:#a33b35;--shadow:0 8px 30px #20372b12}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit}button{cursor:pointer}header{background:#17251f;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:5}
+.head{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:2px;font-size:17px}.sub{font-size:10px;letter-spacing:2px;color:#c5d3c9;margin-top:4px}.pill{border:1px solid #6b8275;border-radius:30px;padding:7px 10px;font-size:11px;color:#dce9df}
+main{max-width:1050px;margin:18px auto;padding:0 14px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tab{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:30px;white-space:nowrap;color:var(--muted)}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 14px}.card h3{font-size:13px;margin:0 0 10px;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}input,textarea,select{width:100%;border:1px solid #dce3dd;background:#fff;border-radius:11px;padding:12px;color:var(--ink);outline:none;min-height:45px}textarea{resize:vertical;min-height:76px}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #244c3b16}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:#fff;font-weight:650;min-height:44px}.btn.secondary{background:var(--green2);color:var(--green)}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.danger{background:#fff0ef;color:var(--danger)}.btn.block{width:100%}.btn.smallbtn{padding:8px 11px;min-height:36px;font-size:12px}
+.item-entry{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}.item-entry .grid{gap:9px}.item-list{display:flex;flex-direction:column;gap:9px}.item-row{background:#fbfcfb;border:1px solid var(--line);border-radius:13px;padding:12px}.item-row strong{font-size:14px}.metric{background:#f1f5f1;border-radius:14px;padding:14px}.metric .value{font-size:25px;font-weight:800;letter-spacing:-.5px}.metric .caption{font-size:11px;color:var(--muted);margin-top:3px}.empty{text-align:center;padding:25px 12px;color:var(--muted)}.totalbar{background:#17251f;color:#fff;border-radius:17px;padding:17px;margin-top:12px}.totalbar .value{font-size:28px;font-weight:800}.totalbar .muted{color:#c4d0c8}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6}.bottom-inner{max-width:1050px;margin:auto;display:flex;gap:9px}.bottom .btn{flex:1}
+.saved-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:9px;background:#fff}.saved-card .title{font-weight:700}.notice{font-size:12px;color:var(--muted);line-height:1.5}
+@media(min-width:760px){main{padding:0 22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.field.full{grid-column:1/-1}.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.item-entry .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:390px){.grid{gap:8px}.card{padding:13px}.metric .value{font-size:22px}}
+@media print{header,main,.bottom,.tabs{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">SPACE STORIE</div><div class="sub">INTERIOR DESIGN · QUOTATION STUDIO</div></div><div class="pill">iPad Edition</div></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="create">Create quotation</button>
+<button class="tab" data-tab="saved">Saved quotations</button>
+<button class="tab" data-tab="settings">Settings</button>
+</div>
+<section class="panel active" id="create">
+<div class="two-col">
+<div>
+<div class="card">
+<h2>01 · Customer & project</h2>
+<div class="grid">
+<div class="field"><label>Customer name *</label><input id="customer" placeholder="Customer name" autocomplete="name"></div>
+<div class="field"><label>Project name *</label><input id="project" placeholder="e.g. 3BHK Interior"></div>
+<div class="field full"><label>Site address</label><textarea id="address" placeholder="Project site address"></textarea></div>
+<div class="field"><label>Quotation number</label><input id="quoteNo" readonly></div>
+<div class="field"><label>Quotation date</label><input id="quoteDate" type="date"></div>
+</div>
+</div>
+<div class="card">
+<div class="row"><h2>02 · Add measurement</h2><span class="small muted">All dimensions in inches</span></div>
+<div class="grid">
+<div class="field"><label>Item / category *</label><select id="category">
+<option>Wardrobe</option><option>Modular Kitchen</option><option>TV Unit</option><option>Crockery Unit</option><option>Pooja Unit</option><option>Loft</option><option>Study Unit</option><option>Shoe Rack</option><option>False Ceiling</option><option>Panelling</option><option>Custom Item</option>
+</select></div>
+<div class="field"><label>Item / room description</label><input id="description" placeholder="e.g. Master bedroom"></div>
+<div class="field"><label>Width (inches) *</label><input id="width" type="number" inputmode="decimal" min="0" step="0.01" placeholder="72"></div>
+<div class="field"><label>Height (inches) *</label><input id="height" type="number" inputmode="decimal" min="0" step="0.01" placeholder="96"></div>
+<div class="field"><label>Quantity *</label><input id="qty" type="number" inputmode="decimal" min="1" step="1" value="1"></div>
+<div class="field"><label>Rate per sq.ft. (₹) *</label><input id="rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1200"></div>
+</div>
+<div class="metric" style="margin-top:12px">
+<div class="row"><div><div class="caption">AREA PER UNIT</div><div class="value" id="areaPreview">0.00 <span style="font-size:13px">sq.ft.</span></div></div><div style="text-align:right"><div class="caption">LINE AMOUNT</div><div class="value" id="amountPreview">₹0</div></div></div>
+<div class="small muted" id="formula">Width × Height ÷ 144 × Quantity × Rate</div>
+</div>
+<button class="btn block" id="addItem" style="margin-top:12px">＋ Add item to quotation</button>
+</div>
+</div>
+<div>
+<div class="card">
+<div class="row"><h2>03 · Quotation items</h2><span class="small muted" id="itemCount">0 items</span></div>
+<div id="itemsList" class="item-list"><div class="empty">No items added yet.<br>Enter dimensions to add your first item.</div></div>
+<div class="totalbar"><div class="muted small">CONSOLIDATED QUOTATION AMOUNT</div><div class="value" id="grandTotal">₹0</div><div class="muted small">GST not applicable · Amount in INR</div></div>
+</div>
+<div class="card">
+<h2>04 · Notes & terms</h2>
+<textarea id="terms" placeholder="Add validity, payment schedule, delivery timeline or other quotation notes."></textarea>
+<p class="notice">The customer PDF shows a clean item summary and one consolidated amount. The internal PDF includes dimensions, area, quantity, rate and item-wise amounts.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="panel" id="saved">
+<div class="card"><div class="row"><h2>Saved quotations</h2><button class="btn secondary smallbtn" id="refreshSaved">Refresh</button></div><div id="savedList"><div class="empty">Your saved quotations will appear here.</div></div></div>
+</section>
+<section class="panel" id="settings">
+<div class="card">
+<h2>Business details</h2>
+<div class="grid">
+<div class="field"><label>Business name</label><input id="businessName" value="SPACE STORIE"></div>
+<div class="field"><label>Phone number</label><input id="businessPhone" placeholder="Business contact number"></div>
+<div class="field full"><label>Business address</label><textarea id="businessAddress" placeholder="Studio address"></textarea></div>
+<div class="field full"><label>Email / Instagram / website</label><input id="businessContact" placeholder="Optional contact details"></div>
+</div>
+<button class="btn block" id="saveSettings" style="margin-top:12px">Save business details</button>
+</div>
+<div class="card"><h2>Calculation & data</h2><p class="notice">Area = Width × Height ÷ 144. Line amount = Area × Quantity × Rate per sq.ft. No GST is added. Data is saved on this device in your browser. Use the same iPad and browser to access saved quotations.</p><button class="btn ghost block" id="exportBackup">Save quotation backup to iPad Files (JSON)</button><button class="btn secondary block" id="importBackup" style="margin-top:9px">Import / restore backup (JSON)</button><input id="backupFile" type="file" accept=".json,application/json" hidden><p class="notice" style="margin-bottom:0">Export regularly and keep the JSON backup in Files or iCloud Drive. Import merges quotations by ID and keeps the newer version; it also restores business details when included.</p></div>
+</section>
+</main>
+<div class="bottom"><div class="bottom-inner"><button class="btn secondary" id="saveQuote">Save quotation</button><button class="btn" id="customerPdf">Customer PDF</button><button class="btn" id="internalPdf">Internal PDF</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let items=[], currentId=null, quotes=[];
+const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>Math.max(0,Number($(id).value)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+function makeId(){return 'ss-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}
+function cloneData(value){return JSON.parse(JSON.stringify(value));}
+function makeQuoteNo(){return 'SS-'+new Date().toISOString().slice(2,10).replaceAll('-','')+'-'+String(Date.now()).slice(-4)}
+function area(){return num('width')*num('height')/144}
+function lineAmount(){return area()*num('qty')*num('rate')}
+function updatePreview(){$('areaPreview').innerHTML=area().toFixed(2)+' <span style="font-size:13px">sq.ft.</span>';$('amountPreview').textContent=fmt(lineAmount());}
+['width','height','qty','rate'].forEach(id=>$(id).addEventListener('input',updatePreview));
+function renderItems(){
+ $('itemCount').textContent=items.length+' item'+(items.length===1?'':'s');
+ $('grandTotal').textContent=fmt(items.reduce((s,x)=>s+x.amount,0));
+ $('itemsList').innerHTML=items.length?items.map((x,i)=>`<div class="item-row"><div class="row"><strong>${esc(x.category)}${x.description?' · '+esc(x.description):''}</strong><button class="btn danger smallbtn" onclick="removeItem(${i})">Remove</button></div><div class="row small muted" style="margin-top:7px"><span>${x.width}″ × ${x.height}″ · Qty ${x.qty}</span><span>${x.area.toFixed(2)} sq.ft. × ${fmt(x.rate)}</span></div><div class="row" style="margin-top:7px"><span class="small muted">Line amount</span><strong>${fmt(x.amount)}</strong></div></div>`).join(''):'<div class="empty">No items added yet.<br>Enter dimensions to add your first item.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('addItem').onclick=()=>{
+ const w=num('width'),h=num('height'),q=num('qty'),r=num('rate');
+ if(!w||!h||!q||!r){alert('Please enter width, height, quantity and rate.');return;}
+ items.push({category:$('category').value,description:$('description').value.trim(),width:w,height:h,qty:q,rate:r,area:w*h/144,amount:w*h/144*q*r});
+ $('description').value='';$('width').value='';$('height').value='';$('qty').value='1';$('rate').value='';updatePreview();renderItems();
+};
+window.removeItem=i=>{items.splice(i,1);renderItems();};
+function getData(){return {id:currentId||makeId(),quoteNo:$('quoteNo').value,date:$('quoteDate').value,customer:$('customer').value.trim(),project:$('project').value.trim(),address:$('address').value.trim(),terms:$('terms').value.trim(),items:cloneData(items),total:items.reduce((s,x)=>s+x.amount,0),business:{name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value},updatedAt:new Date().toISOString()};}
+function fill(d){currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
+function resetQuote(){currentId=null;$('quoteNo').value=makeQuoteNo();$('quoteDate').value=today();$('customer').value='';$('project').value='';$('address').value='';$('terms').value='';items=[];renderItems();}
+function openTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='saved')renderSaved();}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+
+const STORE_KEY='spaceStorieQuotes.v1';
+// IndexedDB is the primary local store; localStorage remains as a compatibility mirror/fallback.
+let dbPromise=null;
+function openQuoteDB(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB unavailable'));
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('SpaceStorieLocalDB',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('quotes'))db.createObjectStore('quotes',{keyPath:'id'});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open local database'));
+ });
+ return dbPromise;
+}
+async function allQuotes(){
+ try{const db=await openQuoteDB();const rows=await new Promise((resolve,reject)=>{const tx=db.transaction('quotes','readonly');const r=tx.objectStore('quotes').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});
+  if(rows.length)return rows.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  const legacy=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');
+  if(Array.isArray(legacy)&&legacy.length){for(const q of legacy)await putQuote(q);return legacy.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));}
+  return [];
+ }catch(e){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]').sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));}catch(_){return [];}}
+}
+async function putQuote(d){
+ try{const db=await openQuoteDB();await new Promise((resolve,reject)=>{const tx=db.transaction('quotes','readwrite');tx.objectStore('quotes').put(d);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+ catch(e){const list=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');const i=list.findIndex(q=>q.id===d.id);if(i>=0)list[i]=d;else list.push(d);localStorage.setItem(STORE_KEY,JSON.stringify(list));}
+ const mirror=await allQuotesFallback();const i=mirror.findIndex(q=>q.id===d.id);if(i>=0)mirror[i]=d;else mirror.push(d);try{localStorage.setItem(STORE_KEY,JSON.stringify(mirror));}catch(_){}
+}
+function allQuotesFallback(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch(e){return [];}}
+async function deleteQuote(id){
+ try{const db=await openQuoteDB();await new Promise((resolve,reject)=>{const tx=db.transaction('quotes','readwrite');tx.objectStore('quotes').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
+ try{localStorage.setItem(STORE_KEY,JSON.stringify(allQuotesFallback().filter(q=>q.id!==id)));}catch(e){}
+}
+$('saveQuote').onclick=async()=>{if(!$('customer').value.trim()||!$('project').value.trim()){alert('Please enter customer name and project name.');return;}if(!items.length){alert('Please add at least one item.');return;}let d=getData();currentId=d.id;await putQuote(d);alert('Quotation saved on this device.');};
+async function renderSaved(){let list=await allQuotes();$('savedList').innerHTML=list.length?list.map(q=>`<div class="saved-card"><div class="row"><div><div class="title">${esc(q.project)}</div><div class="small muted">${esc(q.customer)} · ${esc(q.quoteNo)}</div><div class="small muted">${esc(q.date||'')}</div></div><strong>${fmt(q.total)}</strong></div><div class="row" style="margin-top:10px"><button class="btn secondary smallbtn" onclick="loadQuote('${q.id}')">Open</button><button class="btn ghost smallbtn" onclick="duplicateQuote('${q.id}')">Duplicate</button><button class="btn danger smallbtn" onclick="removeQuote('${q.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No saved quotations yet.</div>';}
+window.loadQuote=async id=>{let q=(await allQuotes()).find(x=>x.id===id);if(q){fill(q);openTab('create');}};
+window.duplicateQuote=async id=>{let q=(await allQuotes()).find(x=>x.id===id);if(q){q.id=makeId();q.quoteNo=makeQuoteNo();q.date=today();q.updatedAt=new Date().toISOString();fill(q);await putQuote(q);renderSaved();}};
+window.removeQuote=async id=>{if(confirm('Delete this saved quotation?')){await deleteQuote(id);renderSaved();}};
+$('refreshSaved').onclick=renderSaved;
+$('saveSettings').onclick=()=>{localStorage.setItem('ssBusiness',JSON.stringify({name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value}));alert('Business details saved.');};
+function loadSettings(){let b=JSON.parse(localStorage.getItem('ssBusiness')||'{}');$('businessName').value=b.name||'SPACE STORIE';$('businessPhone').value=b.phone||'';$('businessAddress').value=b.address||'';$('businessContact').value=b.contact||'';}
+function printDoc(kind){
+ if(!$('customer').value.trim()||!$('project').value.trim()||!items.length){alert('Enter customer and project details and add at least one item.');return;}
+ const d=getData(),internal=kind==='internal',business=d.business,total=d.total;
+ const itemRows=items.map((x,i)=>internal?`<tr><td>${i+1}</td><td><b>${esc(x.category)}</b><br>${esc(x.description)}</td><td>${x.width} × ${x.height}</td><td>${x.qty}</td><td>${x.area.toFixed(2)}</td><td>${fmt(x.rate)}</td><td class="right">${fmt(x.amount)}</td></tr>`:`<tr><td>${i+1}</td><td><b>${esc(x.category)}</b><br>${esc(x.description)}</td></tr>`).join('');
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>${internal?'Internal':'Customer'} Quotation ${esc(d.quoteNo)}</title><style>
+ @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#1d2923;margin:0}.top{display:flex;justify-content:space-between;border-bottom:3px solid #244c3b;padding-bottom:15px}.brand{font-size:22px;font-weight:800;letter-spacing:2px;color:#244c3b}.tag{font-size:9px;letter-spacing:2px;color:#718078;margin-top:4px}.right{text-align:right}.meta{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0}.label{font-size:9px;color:#718078;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}.value{font-size:12px;line-height:1.5}.title{font-size:18px;font-weight:bold;margin:22px 0 8px}table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#244c3b;color:#fff;text-align:left;padding:10px 7px;font-size:10px}td{padding:10px 7px;border-bottom:1px solid #e2e8e3;vertical-align:top;font-size:10px}.sum{margin:20px 0 0 auto;width:270px;background:#f0f4f0;padding:15px}.sum .big{font-size:22px;font-weight:bold;color:#244c3b;margin-top:6px}.note{margin-top:25px;white-space:pre-wrap;line-height:1.5;font-size:10px}.foot{margin-top:35px;border-top:1px solid #dfe6e0;padding-top:10px;color:#718078;font-size:9px}.sign{margin-top:45px;text-align:right}.sign span{display:inline-block;border-top:1px solid #7d8980;padding-top:7px;width:180px;text-align:center;font-size:10px}@media print{button{display:none}}</style></head><body>
+ <div class="top"><div><div class="brand">${esc(business.name||'SPACE STORIE')}</div><div class="tag">INTERIOR DESIGN & EXECUTION</div><div class="value" style="margin-top:8px">${esc(business.address||'')}${business.phone?'<br>'+esc(business.phone):''}${business.contact?'<br>'+esc(business.contact):''}</div></div><div class="right"><div class="title" style="margin:0">${internal?'INTERNAL COST SHEET':'QUOTATION'}</div><div class="value">${esc(d.quoteNo)}<br>${esc(d.date)}</div></div></div>
+ <div class="meta"><div><div class="label">Prepared for</div><div class="value"><b>${esc(d.customer)}</b><br>${esc(d.project)}<br>${esc(d.address)}</div></div><div><div class="label">Document type</div><div class="value">${internal?'Confidential · Internal use only':'Customer quotation'}<br>Currency: INR<br>GST: Not applicable</div></div></div>
+ <div class="title">${internal?'Detailed measurement & costing':'Scope of work'}</div>
+ <table><thead><tr>${internal?'<th>#</th><th>Item / description</th><th>W × H (in)</th><th>Qty</th><th>Area (sq.ft.)</th><th>Rate / sq.ft.</th><th class="right">Amount</th>':'<th style="width:45px">#</th><th>Item / description</th>'}</tr></thead><tbody>${itemRows}</tbody></table>
+ <div class="sum"><div class="label">${internal?'Total calculated amount':'Consolidated quotation amount'}</div><div class="big">${fmt(total)}</div><div style="font-size:9px;color:#718078;margin-top:5px">GST not applicable</div></div>
+ ${d.terms?`<div class="note"><b>Notes & terms</b><br>${esc(d.terms)}</div>`:''}
+ ${!internal?'<div class="sign"><span>Authorized signature</span></div>':''}
+ <div class="foot">${internal?'Confidential internal document. Do not share with customer.':'Thank you for considering Space Storie for your interior project.'} · ${esc(d.quoteNo)}</div>
+ <div class="print-actions" style="margin:18px 0;text-align:center"><button onclick="window.print()" style="background:#244c3b;color:white;border:0;border-radius:8px;padding:12px 20px;font-size:15px">Print / Save as PDF</button></div></body></html>`;
+ // Open a dedicated quotation page from the user's button tap.
+ // The user then taps Print / Save as PDF on that page to show iPad print options.
+ const printWindow=window.open('', '_blank');
+ if(!printWindow){
+   alert('The quotation page was blocked. Please allow pop-ups for this site, then tap Customer PDF again.');
+   return;
+ }
+ printWindow.document.open();
+ printWindow.document.write(html);
+ printWindow.document.close();
+}
+$('customerPdf').onclick=()=>printDoc('customer');$('internalPdf').onclick=()=>printDoc('internal');
+$('exportBackup').onclick=async()=>{
+ try{
+  const data=await allQuotes();
+  const business={name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value};
+  const payload={app:'Space Storie Quotation Maker',version:2,exportedAt:new Date().toISOString(),quotes:data,business};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const filename='space-storie-quotation-backup.json';
+  // On iPad, use the native share sheet so the user can explicitly choose Save to Files.
+  const backupFile=new File([blob],filename,{type:'application/json'});
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[backupFile]})){
+   await navigator.share({files:[backupFile],title:'Space Storie quotation backup',text:'Save this backup in the On My iPad folder or iCloud Drive in Files.'});
+  }else{
+   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   alert('Backup download started. Open the Downloads folder in Files and move the JSON backup to On My iPad or iCloud Drive.');
+  }
+ }catch(e){alert('Could not create backup: '+e.message);}
+};
+$('importBackup').onclick=()=>{$('backupFile').value='';$('backupFile').click();};
+$('backupFile').onchange=()=>{
+ const file=$('backupFile').files&&$('backupFile').files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  try{
+   const parsed=JSON.parse(String(reader.result||''));
+   const incoming=Array.isArray(parsed)?parsed:parsed.quotes;
+   if(!Array.isArray(incoming))throw new Error('This file does not contain a valid quotation backup.');
+   const valid=incoming.filter(q=>q&&typeof q==='object'&&q.id&&Array.isArray(q.items));
+   if(!valid.length&&incoming.length)throw new Error('No valid quotations were found in this backup.');
+   const existing=await allQuotes();const map=new Map(existing.map(q=>[String(q.id),q]));
+   valid.forEach(q=>{const old=map.get(String(q.id));if(!old||(q.updatedAt||'')>=(old.updatedAt||''))map.set(String(q.id),q);});
+   const merged=Array.from(map.values());
+   try{const db=await openQuoteDB();await new Promise((resolve,reject)=>{const tx=db.transaction('quotes','readwrite');const store=tx.objectStore('quotes');store.clear();merged.forEach(q=>store.put(q));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
+   localStorage.setItem(STORE_KEY,JSON.stringify(merged));
+   if(parsed.business&&typeof parsed.business==='object'){
+    const b=parsed.business;localStorage.setItem('ssBusiness',JSON.stringify(b));
+    $('businessName').value=b.name||'SPACE STORIE';$('businessPhone').value=b.phone||'';$('businessAddress').value=b.address||'';$('businessContact').value=b.contact||'';
+   }
+   await renderSaved();
+   alert('Backup restored. '+valid.length+' quotation(s) imported. Existing quotations were merged, not deleted.');
+  }catch(e){alert('Import failed: '+e.message);}
+ };
+ reader.onerror=()=>alert('Could not read the selected backup file.');reader.readAsText(file);
+};
+loadSettings();resetQuote();updatePreview();
+// Warm the local database and migrate any existing browser-saved quotations.
+allQuotes().then(()=>console.info('Space Storie local database ready')).catch(()=>{});
+
+</script>
+</body></html>
