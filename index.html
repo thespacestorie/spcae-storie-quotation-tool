@@ -113,6 +113,7 @@ input,textarea,select{max-width:100%;min-width:0}
 <div class="tabs">
 <button class="tab active" data-tab="create">Create quotation</button>
 <button class="tab" data-tab="saved">Saved quotations</button>
+<button class="tab" data-tab="materials">Material estimation</button>
 <button class="tab" data-tab="settings">Settings</button>
 </div>
 <section class="panel active" id="create">
@@ -178,6 +179,49 @@ input,textarea,select{max-width:100%;min-width:0}
 </div>
 </div>
 </section>
+
+<section class="panel" id="materials">
+<div class="card">
+ <div class="row"><h2>05 · Material requirement & cost estimation</h2><span class="small muted" id="materialCount">0 materials</span></div>
+ <p class="notice">Project-wise material BOQ. Enter quantities manually; material costs are kept internal and are not added to the customer quotation.</p>
+ <div class="grid">
+  <div class="field"><label>Material category *</label><select id="materialCategory">
+   <option>Plywood & boards</option><option>Laminate & surface finish</option><option>Adhesives</option><option>Hardware</option><option>Fasteners & consumables</option><option>Glass, mirror & aluminium</option><option>Electrical & lighting</option><option>Labour & services</option><option>Transport & other</option><option>Custom</option>
+  </select></div>
+  <div class="field"><label>Material name *</label><input id="materialName" list="materialSuggestions" placeholder="e.g. 18mm BWR plywood"><datalist id="materialSuggestions">
+   <option value="6mm plywood"><option value="9mm plywood"><option value="12mm plywood"><option value="16mm plywood"><option value="18mm plywood"><option value="18mm BWR plywood"><option value="18mm BWP plywood"><option value="HDHMR board"><option value="MDF board"><option value="Particle board"><option value="0.8mm laminate"><option value="1mm laminate"><option value="1.25mm laminate"><option value="Inner liner"><option value="Acrylic sheet"><option value="Veneer"><option value="Edge banding"><option value="Fevicol"><option value="Contact adhesive"><option value="Silicone"><option value="Hinges"><option value="Drawer channels"><option value="Tandem box"><option value="Handles"><option value="Profile handle"><option value="Lift-up fitting"><option value="Kitchen basket"><option value="Screws"><option value="Nails"><option value="Dowel pins"><option value="PVC tape"><option value="Sandpaper"><option value="Aluminium profile"><option value="Glass"><option value="Mirror"><option value="LED strip"><option value="LED driver"><option value="Labour"><option value="Installation"><option value="Transportation">
+  </datalist></div>
+  <div class="field"><label>Quantity *</label><input id="materialQty" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g. 10"></div>
+  <div class="field"><label>Unit *</label><select id="materialUnit"><option>Sheets</option><option>Nos</option><option>Sq.ft.</option><option>Rft</option><option>Kg</option><option>Gm</option><option>Litre</option><option>ml</option><option>Box</option><option>Set</option><option>Pair</option><option>Roll</option><option>Packet</option><option>Job</option><option>Day</option><option>Lumpsum</option></select></div>
+  <div class="field"><label>Purchase rate (₹ / unit) *</label><input id="materialRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter purchase rate"></div>
+  <div class="field"><label>Supplier (optional)</label><input id="materialSupplier" placeholder="Supplier / shop name"></div>
+  <div class="field full"><label>Notes (optional)</label><input id="materialNotes" placeholder="Brand, thickness, colour, specification"></div>
+ </div>
+ <div class="metric" style="margin-top:12px"><div class="row"><div><div class="caption">MATERIAL LINE COST</div><div class="value" id="materialLinePreview">₹0</div></div><div class="small muted">Quantity × purchase rate</div></div></div>
+ <button class="btn block" id="addMaterial" style="margin-top:12px">＋ Add material</button>
+ <button class="btn ghost block" id="cancelMaterialEdit" style="margin-top:7px;display:none">Cancel edit</button>
+</div>
+<div class="card">
+ <div class="row"><h2>Material list</h2><span class="small muted">Project-wise · Internal only</span></div>
+ <div id="materialsList" class="item-list"><div class="empty">No materials added yet.</div></div>
+ <div class="grid" style="margin-top:12px">
+  <div class="field"><label>Wastage allowance (%)</label><input id="materialWastage" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="0"></div>
+  <div class="field"><label>Other material expense (₹)</label><input id="materialOtherCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+ </div>
+ <div class="totalbar">
+  <div class="row"><span class="muted small">Material subtotal</span><strong id="materialSubtotal">₹0</strong></div>
+  <div class="row" style="margin-top:6px"><span class="muted small">Wastage allowance</span><strong id="materialWastageAmount">₹0</strong></div>
+  <div class="row" style="margin-top:6px"><span class="muted small">Other expense</span><strong id="materialOtherAmount">₹0</strong></div>
+  <div class="divider" style="border-top:1px solid #52665b;margin:12px 0"></div>
+  <div class="muted small">TOTAL ESTIMATED MATERIAL COST</div><div class="value" id="materialGrandTotal">₹0</div>
+ </div>
+ <div class="grid" style="margin-top:12px">
+  <button class="btn secondary" id="materialPdf">Material PDF</button>
+  <button class="btn secondary" id="materialExcel">Export for Excel</button>
+ </div>
+ <p class="notice" style="margin-bottom:0">Save the quotation to store this material list with the project. Material estimation is not included in customer quotation PDFs.</p>
+</div>
+</section>
 <section class="panel" id="saved">
 <div class="card"><div class="row"><h2>Saved quotations</h2><button class="btn secondary smallbtn" id="refreshSaved">Refresh</button></div><div id="savedList"><div class="empty">Your saved quotations will appear here.</div></div></div>
 </section>
@@ -215,7 +259,7 @@ input,textarea,select{max-width:100%;min-width:0}
 <div class="bottom"><div class="bottom-inner"><button class="btn secondary" id="saveQuote">Save quotation</button><button class="btn" id="customerPdf">Customer PDF</button><button class="btn" id="internalPdf">Internal PDF</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
-let items=[], currentId=null, quotes=[], editingItemIndex=null, insertBeforeIndex=null;
+let items=[], currentId=null, quotes=[], editingItemIndex=null, insertBeforeIndex=null, materials=[];
 const BUILTIN_CATEGORIES=['Wardrobe','Modular Kitchen','TV Unit','Crockery Unit','Pooja Unit','Loft','Study Unit','Shoe Rack','False Ceiling','Panelling','Custom Item'];
 let customCategories=JSON.parse(localStorage.getItem('ssCustomCategories')||'[]');
 function allCategories(){return [...BUILTIN_CATEGORIES,...customCategories.filter(c=>!BUILTIN_CATEGORIES.includes(c))];}
@@ -291,6 +335,46 @@ window.insertBeforeItem=i=>{
 window.cancelItemEdit=()=>{
  editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();
 };
+
+let editingMaterialIndex=null;
+function materialSubtotal(){return materials.reduce((sum,m)=>sum+(Number(m.qty)||0)*(Number(m.rate)||0),0);}
+function materialTotal(){const sub=materialSubtotal();const wastage=sub*Math.max(0,Number($('materialWastage').value)||0)/100;return sub+wastage+Math.max(0,Number($('materialOtherCost').value)||0);}
+function updateMaterialPreview(){const q=Math.max(0,Number($('materialQty').value)||0),r=Math.max(0,Number($('materialRate').value)||0);$('materialLinePreview').textContent=fmt(q*r);}
+function renderMaterials(){
+ const sub=materialSubtotal(),wastage=sub*Math.max(0,Number($('materialWastage').value)||0)/100,other=Math.max(0,Number($('materialOtherCost').value)||0);
+ $('materialCount').textContent=materials.length+' material'+(materials.length===1?'':'s');
+ $('materialSubtotal').textContent=fmt(sub);$('materialWastageAmount').textContent=fmt(wastage);$('materialOtherAmount').textContent=fmt(other);$('materialGrandTotal').textContent=fmt(sub+wastage+other);
+ $('materialsList').innerHTML=materials.length?materials.map((m,i)=>`<div class="item-row"><div class="row"><strong>${esc(m.name)}</strong><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary smallbtn" onclick="editMaterial(${i})">Edit</button><button class="btn danger smallbtn" onclick="removeMaterial(${i})">Remove</button></div></div><div class="small muted" style="margin-top:6px">${esc(m.category)} · ${m.qty} ${esc(m.unit)} × ${fmt(m.rate)}${m.supplier?' · '+esc(m.supplier):''}</div>${m.notes?`<div class="small muted" style="margin-top:4px">${esc(m.notes)}</div>`:''}<div class="row" style="margin-top:7px"><span class="small muted">Estimated amount</span><strong>${fmt(m.qty*m.rate)}</strong></div></div>`).join(''):'<div class="empty">No materials added yet. Add plywood, laminates, hardware and other project materials.</div>';
+}
+function clearMaterialForm(){editingMaterialIndex=null;$('materialCategory').value='Plywood & boards';$('materialName').value='';$('materialQty').value='';$('materialUnit').value='Sheets';$('materialRate').value='';$('materialSupplier').value='';$('materialNotes').value='';$('addMaterial').textContent='＋ Add material';$('cancelMaterialEdit').style.display='none';updateMaterialPreview();}
+$('materialQty').addEventListener('input',updateMaterialPreview);$('materialRate').addEventListener('input',updateMaterialPreview);
+$('materialWastage').addEventListener('input',renderMaterials);$('materialOtherCost').addEventListener('input',renderMaterials);
+$('addMaterial').onclick=()=>{
+ const name=$('materialName').value.trim(),qty=Number($('materialQty').value),rate=Number($('materialRate').value);
+ if(!name||!(qty>0)||$('materialRate').value===''||!(rate>=0)){alert('Enter material name, a quantity greater than zero and a valid purchase rate.');return;}
+ const m={category:$('materialCategory').value,name,qty,unit:$('materialUnit').value,rate,supplier:$('materialSupplier').value.trim(),notes:$('materialNotes').value.trim()};
+ if(editingMaterialIndex!==null)materials[editingMaterialIndex]=m;else materials.push(m);
+ clearMaterialForm();renderMaterials();
+};
+$('cancelMaterialEdit').onclick=clearMaterialForm;
+window.editMaterial=i=>{const m=materials[i];if(!m)return;editingMaterialIndex=i;$('materialCategory').value=m.category;$('materialName').value=m.name;$('materialQty').value=m.qty;$('materialUnit').value=m.unit;$('materialRate').value=m.rate;$('materialSupplier').value=m.supplier||'';$('materialNotes').value=m.notes||'';$('addMaterial').textContent='Save material changes';$('cancelMaterialEdit').style.display='block';updateMaterialPreview();$('materialName').scrollIntoView({behavior:'smooth',block:'center'});};
+window.removeMaterial=i=>{materials.splice(i,1);if(editingMaterialIndex===i)clearMaterialForm();else if(editingMaterialIndex!==null&&editingMaterialIndex>i)editingMaterialIndex--;renderMaterials();};
+function materialExportRows(){return materials.map((m,i)=>({no:i+1,category:m.category,name:m.name,quantity:m.qty,unit:m.unit,rate:m.rate,amount:m.qty*m.rate,supplier:m.supplier||'',notes:m.notes||''}));}
+function exportMaterialExcel(){
+ if(!materials.length){alert('Add at least one material before exporting.');return;}
+ const rows=materialExportRows(),qNo=$('quoteNo').value,project=$('project').value||'Project';
+ const csvRows=[['SPACE STORIE · MATERIAL ESTIMATION'],['Quotation No',qNo],['Project',project],['Customer',$('customer').value],[],['#','Category','Material','Quantity','Unit','Purchase Rate (INR)','Amount (INR)','Supplier','Notes'],...rows.map(r=>[r.no,r.category,r.name,r.quantity,r.unit,r.rate,r.amount,r.supplier,r.notes]),[],['','','','','','Material subtotal',materialSubtotal()],['','','','','','Wastage %',Number($('materialWastage').value)||0],['','','','','','Other expense',Number($('materialOtherCost').value)||0],['','','','','','Total estimated material cost',materialTotal()]];
+ const csv='\ufeff'+csvRows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(qNo||'Space-Storie')+'-material-estimation.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+$('materialExcel').onclick=exportMaterialExcel;
+function exportMaterialPdf(){
+ if(!materials.length){alert('Add at least one material before creating the PDF.');return;}
+ const rows=materialExportRows().map(r=>`<tr><td>${r.no}</td><td>${esc(r.category)}</td><td>${esc(r.name)}${r.notes?'<br><small>'+esc(r.notes)+'</small>':''}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${fmt(r.rate)}</td><td>${esc(r.supplier)}</td><td class="num">${fmt(r.amount)}</td></tr>`).join('');
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Material Estimation - ${esc($('quoteNo').value)}</title><style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:11px/1.5 Arial,sans-serif;color:#26332d;margin:0}.head{border-bottom:3px solid #ef3b78;padding-bottom:12px;display:flex;justify-content:space-between}.brand{font-size:22px;font-weight:800;letter-spacing:2px;color:#183d30}.sub{color:#78857d;font-size:9px;letter-spacing:2px}h2{color:#183d30;font-size:17px;margin:22px 0 8px}.meta{background:#f7faf7;border:1px solid #e3e9e4;padding:12px;border-radius:7px;margin:16px 0}.meta b{color:#183d30}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#183d30;color:#fff;text-align:left;padding:9px 7px;font-size:9px}td{padding:9px 7px;border-bottom:1px solid #e5ebe6;vertical-align:top;font-size:10px}.num{text-align:right}small{color:#718078}.totals{margin:18px 0 0 auto;width:270px;background:#f5f8f5;padding:13px;border-top:3px solid #ef3b78}.totals div{display:flex;justify-content:space-between;margin:5px 0}.grand{font-size:17px;font-weight:bold;color:#183d30;border-top:1px solid #d8e2da;padding-top:8px}.foot{margin-top:25px;color:#7b8780;font-size:9px;border-top:1px solid #e3e9e4;padding-top:9px}@media print{button{display:none}}</style></head><body><div class="head"><div><div class="brand">SPACE STORIE</div><div class="sub">INTERIOR DESIGN · MATERIAL ESTIMATION</div></div><div style="text-align:right"><b>INTERNAL DOCUMENT</b><br>${esc($('quoteNo').value)}</div></div><h2>Project Material Requirement & Cost Estimation</h2><div class="meta"><b>Customer:</b> ${esc($('customer').value||'—')}<br><b>Project:</b> ${esc($('project').value||'—')}<br><b>Site:</b> ${esc($('address').value||'—')}<br><b>Date:</b> ${esc($('quoteDate').value||'—')}</div><table><thead><tr><th>#</th><th>Category</th><th>Material</th><th>Quantity</th><th>Rate (₹)</th><th>Supplier</th><th class="num">Amount (₹)</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><div><span>Material subtotal</span><b>${fmt(materialSubtotal())}</b></div><div><span>Wastage (${Number($('materialWastage').value)||0}%)</span><b>${fmt(materialSubtotal()*(Number($('materialWastage').value)||0)/100)}</b></div><div><span>Other expense</span><b>${fmt(Number($('materialOtherCost').value)||0)}</b></div><div class="grand"><span>Total estimated cost</span><b>${fmt(materialTotal())}</b></div></div><div class="foot">Confidential internal material estimation · Not for customer distribution · SPACE STORIE</div><p style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#244c3b;color:#fff;border:0;border-radius:7px;padding:11px 18px">Print / Save as PDF</button></p></body></html>`;
+ const w=window.open('','_blank');if(!w){alert('Allow pop-ups for this site to open the material PDF.');return;}w.document.open();w.document.write(html);w.document.close();
+}
+$('materialPdf').onclick=exportMaterialPdf;
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('addItem').onclick=()=>{
  const w=num('width'),h=num('height'),q=num('qty'),r=num('rate');
@@ -303,10 +387,10 @@ function updateOtherPreview(){const q=Number($('otherQty').value)||0,r=Number($(
 $('addOtherItem').onclick=()=>{const q=Number($('otherQty').value),r=Number($('otherRate').value);if(!(q>0)||!(r>=0)||$('otherRate').value===''){alert('Please enter a valid quantity and rate.');return;}const unit=$('otherUnit').value;saveItemToList({type:'other',category:$('otherCategory').value,description:$('otherDescription').value.trim(),qty:q,unit,rate:r,area:0,width:null,height:null,amount:q*r});$('otherDescription').value='';$('otherQty').value='1';$('otherRate').value='';updateOtherPreview();renderItems();};
 
 window.removeItem=i=>{items.splice(i,1);if(editingItemIndex===i)editingItemIndex=null;else if(editingItemIndex!==null&&editingItemIndex>i)editingItemIndex--;if(insertBeforeIndex!==null&&insertBeforeIndex>i)insertBeforeIndex--;setItemActionMode();renderItems();};
-function getData(){return {id:currentId||makeId(),quoteNo:$('quoteNo').value,date:$('quoteDate').value,customer:$('customer').value.trim(),project:$('project').value.trim(),address:$('address').value.trim(),terms:$('terms').value.trim(),items:cloneData(items),total:items.reduce((s,x)=>s+x.amount,0),business:{name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value},updatedAt:new Date().toISOString()};}
-function fill(d){editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
-function resetQuote(){currentId=null;$('quoteNo').value=makeQuoteNo();$('quoteDate').value=today();$('customer').value='';$('project').value='';$('address').value='';$('terms').value='';items=[];renderItems();}
-function openTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='saved')renderSaved();}
+function getData(){return {id:currentId||makeId(),quoteNo:$('quoteNo').value,date:$('quoteDate').value,customer:$('customer').value.trim(),project:$('project').value.trim(),address:$('address').value.trim(),terms:$('terms').value.trim(),items:cloneData(items),materials:cloneData(materials),materialWastage:Number($('materialWastage').value)||0,materialOtherCost:Number($('materialOtherCost').value)||0,total:items.reduce((s,x)=>s+x.amount,0),business:{name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value},updatedAt:new Date().toISOString()};}
+function fill(d){editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);materials=cloneData(d.materials||[]);$('materialWastage').value=d.materialWastage??0;$('materialOtherCost').value=d.materialOtherCost??0;renderMaterials();if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
+function resetQuote(){currentId=null;$('quoteNo').value=makeQuoteNo();$('quoteDate').value=today();$('customer').value='';$('project').value='';$('address').value='';$('terms').value='';items=[];materials=[];$('materialWastage').value=0;$('materialOtherCost').value=0;renderItems();renderMaterials();}
+function openTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='saved')renderSaved();if(name==='materials')renderMaterials();}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 
 const STORE_KEY='spaceStorieQuotes.v1';
@@ -419,7 +503,7 @@ $('backupFile').onchange=()=>{
  };
  reader.onerror=()=>alert('Could not read the selected backup file.');reader.readAsText(file);
 };
-renderCategories();loadSettings();loadFinishRates();resetQuote();applyFinishRate();updatePreview();setItemActionMode();
+renderCategories();loadSettings();loadFinishRates();resetQuote();applyFinishRate();updatePreview();setItemActionMode();renderMaterials();
 // Warm the local database and migrate any existing browser-saved quotations.
 allQuotes().then(()=>console.info('Space Storie local database ready')).catch(()=>{});
 
