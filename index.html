@@ -149,7 +149,7 @@ input,textarea,select{max-width:100%;min-width:0}
 <div class="row"><div><div class="caption">AREA PER UNIT</div><div class="value" id="areaPreview">0.00 <span style="font-size:13px">sq.ft.</span></div></div><div style="text-align:right"><div class="caption">LINE AMOUNT</div><div class="value" id="amountPreview">₹0</div></div></div>
 <div class="small muted" id="formula">Width × Height ÷ 144 × Quantity × Rate</div>
 </div>
-<button class="btn block" id="addItem" style="margin-top:12px">＋ Add item to quotation</button>
+<button class="btn block" id="addItem" style="margin-top:12px">＋ Add item to quotation</button><button class="btn ghost block" id="cancelItemEdit" onclick="cancelItemEdit()" style="margin-top:7px;display:none">Cancel edit / insert</button>
 </div>
 <div class="card" style="margin-top:14px">
 <div class="row"><h2>02B · Other items – No dimensions</h2><span class="small muted">Quantity × rate</span></div>
@@ -215,7 +215,7 @@ input,textarea,select{max-width:100%;min-width:0}
 <div class="bottom"><div class="bottom-inner"><button class="btn secondary" id="saveQuote">Save quotation</button><button class="btn" id="customerPdf">Customer PDF</button><button class="btn" id="internalPdf">Internal PDF</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
-let items=[], currentId=null, quotes=[];
+let items=[], currentId=null, quotes=[], editingItemIndex=null, insertBeforeIndex=null;
 const BUILTIN_CATEGORIES=['Wardrobe','Modular Kitchen','TV Unit','Crockery Unit','Pooja Unit','Loft','Study Unit','Shoe Rack','False Ceiling','Panelling','Custom Item'];
 let customCategories=JSON.parse(localStorage.getItem('ssCustomCategories')||'[]');
 function allCategories(){return [...BUILTIN_CATEGORIES,...customCategories.filter(c=>!BUILTIN_CATEGORIES.includes(c))];}
@@ -252,22 +252,59 @@ function updatePreview(){$('areaPreview').innerHTML=area().toFixed(2)+' <span st
 function renderItems(){
  $('itemCount').textContent=items.length+' item'+(items.length===1?'':'s');
  $('grandTotal').textContent=fmt(items.reduce((s,x)=>s+x.amount,0));
- $('itemsList').innerHTML=items.length?items.map((x,i)=>{const other=x.type==='other';const detail=other?`${x.qty} ${esc(x.unit||'Nos')} × ${fmt(x.rate)} per ${esc(x.unit||'unit')}`:`${x.width}″ × ${x.height}″ · Qty ${x.qty} · ${Number(x.area||0).toFixed(2)} sq.ft. × ${fmt(x.rate)}`;return `<div class="item-row"><div class="row"><strong>${esc(x.category)}${x.finishType?' · '+esc(x.finishType):''}${x.itemType?' · '+esc(x.itemType):''}${x.description?' · '+esc(x.description):''}</strong><button class="btn danger smallbtn" onclick="removeItem(${i})">Remove</button></div><div class="row small muted" style="margin-top:7px"><span>${detail}</span></div><div class="row" style="margin-top:7px"><span class="small muted">Line amount</span><strong>${fmt(x.amount)}</strong></div></div>`}).join(''):'<div class="empty">No items added yet.<br>Add measurement items or other items without dimensions.</div>';
+ $('itemsList').innerHTML=items.length?items.map((x,i)=>{const other=x.type==='other';const detail=other?`${x.qty} ${esc(x.unit||'Nos')} × ${fmt(x.rate)} per ${esc(x.unit||'unit')}`:`${x.width}″ × ${x.height}″ · Qty ${x.qty} · ${Number(x.area||0).toFixed(2)} sq.ft. × ${fmt(x.rate)}`;return `<div class="item-row"><div class="row"><strong>${esc(x.category)}${x.finishType?' · '+esc(x.finishType):''}${x.itemType?' · '+esc(x.itemType):''}${x.description?' · '+esc(x.description):''}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn secondary smallbtn" onclick="editItem(${i})">Edit</button><button class="btn ghost smallbtn" onclick="insertBeforeItem(${i})">Insert before</button><button class="btn danger smallbtn" onclick="removeItem(${i})">Remove</button></div></div><div class="row small muted" style="margin-top:7px"><span>${detail}</span></div><div class="row" style="margin-top:7px"><span class="small muted">Line amount</span><strong>${fmt(x.amount)}</strong></div></div>`}).join(''):'<div class="empty">No items added yet.<br>Add measurement items or other items without dimensions.</div>';
 }
+function setItemActionMode(){
+ const measurementButton=$('addItem');
+ const otherButton=$('addOtherItem');
+ const cancelButton=$('cancelItemEdit');
+ if(cancelButton)cancelButton.style.display=(editingItemIndex!==null||insertBeforeIndex!==null)?'block':'none';
+ if(editingItemIndex!==null){measurementButton.textContent='Save changes to item';otherButton.textContent='Save changes to item';}
+ else if(insertBeforeIndex!==null){measurementButton.textContent='Insert item at selected position';otherButton.textContent='Insert item at selected position';}
+ else{measurementButton.textContent='＋ Add item to quotation';otherButton.textContent='＋ Add other item to quotation';}
+}
+function saveItemToList(item){
+ if(editingItemIndex!==null){items[editingItemIndex]=item;editingItemIndex=null;}
+ else if(insertBeforeIndex!==null){items.splice(insertBeforeIndex,0,item);insertBeforeIndex=null;}
+ else{items.push(item);}
+ setItemActionMode();
+}
+window.editItem=i=>{
+ const x=items[i];if(!x)return;
+ editingItemIndex=i;insertBeforeIndex=null;
+ if(x.type==='other'){
+  $('otherCategory').value=x.category;$('otherDescription').value=x.description||'';$('otherQty').value=x.qty;$('otherUnit').value=x.unit||'Nos';$('otherRate').value=x.rate;updateOtherPreview();
+  document.getElementById('otherCategory').scrollIntoView({behavior:'smooth',block:'center'});
+ }else{
+  $('category').value=x.category;$('description').value=x.description||'';$('finishType').value=x.finishType||'Laminate';$('itemType').value=x.itemType||'Box';$('width').value=x.width;$('height').value=x.height;$('qty').value=x.qty;$('rate').value=x.rate;updatePreview();
+  document.getElementById('category').scrollIntoView({behavior:'smooth',block:'center'});
+ }
+ setItemActionMode();
+};
+window.insertBeforeItem=i=>{
+ editingItemIndex=null;insertBeforeIndex=i;
+ setItemActionMode();
+ const target=items[i];if(target?.type==='other')document.getElementById('otherCategory').scrollIntoView({behavior:'smooth',block:'center'});
+ else document.getElementById('category').scrollIntoView({behavior:'smooth',block:'center'});
+ alert('Enter the new item in the form. It will be inserted before item '+(i+1)+'.');
+};
+window.cancelItemEdit=()=>{
+ editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();
+};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('addItem').onclick=()=>{
  const w=num('width'),h=num('height'),q=num('qty'),r=num('rate');
  if(!w||!h||!q||!r){alert('Please enter width, height, quantity and rate.');return;}
- items.push({category:$('category').value,description:$('description').value.trim(),finishType:$('finishType').value,itemType:$('itemType').value,width:w,height:h,qty:q,rate:r,area:w*h/144,amount:w*h/144*q*r});
+ saveItemToList({category:$('category').value,description:$('description').value.trim(),finishType:$('finishType').value,itemType:$('itemType').value,width:w,height:h,qty:q,rate:r,area:w*h/144,amount:w*h/144*q*r});
  $('description').value='';$('width').value='';$('height').value='';$('qty').value='1';$('rate').value='';updatePreview();renderItems();
 };
 function updateOtherPreview(){const q=Number($('otherQty').value)||0,r=Number($('otherRate').value)||0,u=$('otherUnit').value;$('otherFormula').textContent=`${q} ${u} × ${fmt(r)} per ${u}`;$('otherAmountPreview').textContent=fmt(q*r);}
 ['otherQty','otherRate','otherUnit'].forEach(id=>$(id).addEventListener('input',updateOtherPreview));
-$('addOtherItem').onclick=()=>{const q=Number($('otherQty').value),r=Number($('otherRate').value);if(!(q>0)||!(r>=0)||$('otherRate').value===''){alert('Please enter a valid quantity and rate.');return;}const unit=$('otherUnit').value;items.push({type:'other',category:$('otherCategory').value,description:$('otherDescription').value.trim(),qty:q,unit,rate:r,area:0,width:null,height:null,amount:q*r});$('otherDescription').value='';$('otherQty').value='1';$('otherRate').value='';updateOtherPreview();renderItems();};
+$('addOtherItem').onclick=()=>{const q=Number($('otherQty').value),r=Number($('otherRate').value);if(!(q>0)||!(r>=0)||$('otherRate').value===''){alert('Please enter a valid quantity and rate.');return;}const unit=$('otherUnit').value;saveItemToList({type:'other',category:$('otherCategory').value,description:$('otherDescription').value.trim(),qty:q,unit,rate:r,area:0,width:null,height:null,amount:q*r});$('otherDescription').value='';$('otherQty').value='1';$('otherRate').value='';updateOtherPreview();renderItems();};
 
-window.removeItem=i=>{items.splice(i,1);renderItems();};
+window.removeItem=i=>{items.splice(i,1);if(editingItemIndex===i)editingItemIndex=null;else if(editingItemIndex!==null&&editingItemIndex>i)editingItemIndex--;if(insertBeforeIndex!==null&&insertBeforeIndex>i)insertBeforeIndex--;setItemActionMode();renderItems();};
 function getData(){return {id:currentId||makeId(),quoteNo:$('quoteNo').value,date:$('quoteDate').value,customer:$('customer').value.trim(),project:$('project').value.trim(),address:$('address').value.trim(),terms:$('terms').value.trim(),items:cloneData(items),total:items.reduce((s,x)=>s+x.amount,0),business:{name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value},updatedAt:new Date().toISOString()};}
-function fill(d){currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
+function fill(d){editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
 function resetQuote(){currentId=null;$('quoteNo').value=makeQuoteNo();$('quoteDate').value=today();$('customer').value='';$('project').value='';$('address').value='';$('terms').value='';items=[];renderItems();}
 function openTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='saved')renderSaved();}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
@@ -382,7 +419,7 @@ $('backupFile').onchange=()=>{
  };
  reader.onerror=()=>alert('Could not read the selected backup file.');reader.readAsText(file);
 };
-renderCategories();loadSettings();loadFinishRates();resetQuote();applyFinishRate();updatePreview();
+renderCategories();loadSettings();loadFinishRates();resetQuote();applyFinishRate();updatePreview();setItemActionMode();
 // Warm the local database and migrate any existing browser-saved quotations.
 allQuotes().then(()=>console.info('Space Storie local database ready')).catch(()=>{});
 
