@@ -58,7 +58,7 @@ main{max-width:1050px;margin:18px auto;padding:0 14px}.tabs{display:flex;gap:8px
 </div>
 <div class="field"><label>Item / room description</label><input id="description" placeholder="e.g. Master bedroom"></div>
 <div class="field"><label>Finish type *</label><select id="finishType"><option value="Laminate">Laminate</option><option value="Acrylic">Acrylic</option><option value="Duco/Pu">Duco/Pu</option></select></div>
-<div class="field"><label>Item Type *</label><select id="itemType"><option value="Box">Box</option><option value="Frame">Frame</option></select></div>
+<div class="field"><label>Item Type *</label><select id="itemType"><option value="Box">Box</option><option value="Frame">Frame</option><option value="Panel">Panel</option></select></div>
 <div class="field"><label>Width (inches) *</label><input id="width" type="number" inputmode="decimal" min="0" step="0.01" placeholder="72"></div>
 <div class="field"><label>Height (inches) *</label><input id="height" type="number" inputmode="decimal" min="0" step="0.01" placeholder="96"></div>
 <div class="field"><label>Quantity *</label><input id="qty" type="number" inputmode="decimal" min="1" step="1" value="1"></div>
@@ -117,10 +117,13 @@ main{max-width:1050px;margin:18px auto;padding:0 14px}.tabs{display:flex;gap:8px
 <div class="grid">
 <div class="field"><label>Laminate · Box rate</label><input id="rateLaminateBox" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
 <div class="field"><label>Laminate · Frame rate</label><input id="rateLaminateFrame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
+<div class="field"><label>Laminate · Panel rate</label><input id="rateLaminatePanel" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
 <div class="field"><label>Acrylic · Box rate</label><input id="rateAcrylicBox" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
 <div class="field"><label>Acrylic · Frame rate</label><input id="rateAcrylicFrame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
+<div class="field"><label>Acrylic · Panel rate</label><input id="rateAcrylicPanel" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
 <div class="field"><label>Duco/Pu · Box rate</label><input id="rateDucoPuBox" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
 <div class="field"><label>Duco/Pu · Frame rate</label><input id="rateDucoPuFrame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
+<div class="field"><label>Duco/Pu · Panel rate</label><input id="rateDucoPuPanel" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹ / sq.ft."></div>
 </div>
 <button class="btn block" id="saveFinishRates" style="margin-top:12px">Save finish & item type prices</button>
 <p class="notice" style="margin-bottom:0">Rates are stored on this device and included in quotation backups.</p>
@@ -143,11 +146,11 @@ const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,
 const num=id=>Math.max(0,Number($(id).value)||0);
 const FINISH_RATE_KEY='ssFinishRates';
 const FINISHES=['Laminate','Acrylic','Duco/Pu'];
-const ITEM_TYPES=['Box','Frame'];
+const ITEM_TYPES=['Box','Frame','Panel'];
 const FINISH_RATE_FIELDS={
- 'Laminate|Box':'rateLaminateBox','Laminate|Frame':'rateLaminateFrame',
- 'Acrylic|Box':'rateAcrylicBox','Acrylic|Frame':'rateAcrylicFrame',
- 'Duco/Pu|Box':'rateDucoPuBox','Duco/Pu|Frame':'rateDucoPuFrame'
+ 'Laminate|Box':'rateLaminateBox','Laminate|Frame':'rateLaminateFrame','Laminate|Panel':'rateLaminatePanel',
+ 'Acrylic|Box':'rateAcrylicBox','Acrylic|Frame':'rateAcrylicFrame','Acrylic|Panel':'rateAcrylicPanel',
+ 'Duco/Pu|Box':'rateDucoPuBox','Duco/Pu|Frame':'rateDucoPuFrame','Duco/Pu|Panel':'rateDucoPuPanel'
 };
 function getFinishRates(){try{return JSON.parse(localStorage.getItem(FINISH_RATE_KEY)||'{}')}catch(e){return {};}}
 function normalizeFinishRates(raw){const out={};for(const [key,value] of Object.entries(raw||{})){if(key.includes('|'))out[key]=value;else if(FINISHES.includes(key)&&value!==''&&value!=null)out[key+'|Box']=value;}return out;}
