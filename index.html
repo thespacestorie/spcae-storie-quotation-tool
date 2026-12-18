@@ -267,7 +267,7 @@ input,textarea,select{max-width:100%;min-width:0}
 <button class="btn block" id="saveFinishRates" style="margin-top:12px">Save finish & item type prices</button>
 <p class="notice" style="margin-bottom:0">Rates are stored on this device and included in quotation backups.</p>
 </div>
-<div class="card"><h2>Calculation & data</h2><p class="notice">Area = Width × Height ÷ 144. Line amount = Area × Quantity × Rate per sq.ft. Data is saved on this device in your browser. Use the same iPad and browser to access saved quotations.</p><button class="btn ghost block" id="exportBackup">Save quotation backup to iPad Files (JSON)</button><button class="btn secondary block" id="importBackup" style="margin-top:9px">Import / restore backup (JSON)</button><input id="backupFile" type="file" accept=".json,application/json" hidden><p class="notice" style="margin-bottom:0">Export regularly and keep the JSON backup in Files or iCloud Drive. Import merges quotations by ID and keeps the newer version; it also restores business details when included.</p></div>
+<div class="card"><h2>Calculation & data</h2><p class="notice">Area = Width × Height ÷ 144. Line amount = Area × Quantity × Rate per sq.ft. Data is saved on this device in your browser. Use the same device and browser to access saved quotations.</p><button class="btn ghost block" id="exportBackup">Download quotation backup to this device (JSON)</button><button class="btn secondary block" id="importBackup" style="margin-top:9px">Import / restore backup (JSON)</button><input id="backupFile" type="file" accept=".json,application/json" hidden><p class="notice" style="margin-bottom:0">Export regularly and keep the JSON backup in Downloads, iCloud Drive or an external drive. Import merges quotations by ID and keeps the newer version; it also restores business details when included.</p></div>
 </section>
 </main>
 <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#183d30;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 6px 24px #0002;z-index:1000;display:none;max-width:90%;text-align:center;font-size:13px"></div>
@@ -531,21 +531,36 @@ function printDoc(kind){
 }
 $('customerPdf').onclick=()=>printDoc('customer');$('internalPdf').onclick=()=>printDoc('internal');
 $('exportBackup').onclick=async()=>{
+ let url='';
  try{
   const data=await allQuotes();
   const business={name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value};
   const payload={app:'Space Storie Quotation Maker',version:3,exportedAt:new Date().toISOString(),quotes:data,business,customCategories,finishRates:getFinishRates()};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const filename='space-storie-quotation-backup.json';
-  // On iPad, use the native share sheet so the user can explicitly choose Save to Files.
-  const backupFile=new File([blob],filename,{type:'application/json'});
-  if(navigator.share && navigator.canShare && navigator.canShare({files:[backupFile]})){
-   await navigator.share({files:[backupFile],title:'Space Storie quotation backup',text:'Save this backup in the On My iPad folder or iCloud Drive in Files.'});
-  }else{
-   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
-   alert('Backup download started. Open the Downloads folder in Files and move the JSON backup to On My iPad or iCloud Drive.');
+  const filename='space-storie-quotation-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const isMac=/Macintosh|MacIntel|MacPPC|Mac68K/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||''));
+  // On Mac, use Chrome's normal Downloads flow. Do not invoke the share sheet,
+  // which can fail with Permission denied in desktop Chrome.
+  if(!isMac && navigator.share && navigator.canShare){
+   const backupFile=new File([blob],filename,{type:'application/json'});
+   if(navigator.canShare({files:[backupFile]})){
+    try{
+     await navigator.share({files:[backupFile],title:'Space Storie quotation backup',text:'Save this backup in Files or iCloud Drive.'});
+     return;
+    }catch(shareError){
+     if(shareError && shareError.name==='AbortError') return;
+     // If sharing is unavailable or denied, continue with a normal download.
+    }
+   }
   }
- }catch(e){alert('Could not create backup: '+e.message);}
+  url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>{if(url)URL.revokeObjectURL(url);},10000);
+  alert('Backup download started. Check your Mac Downloads folder for '+filename+'.');
+ }catch(e){
+  if(url)URL.revokeObjectURL(url);
+  alert('Could not create backup: '+(e && e.message ? e.message : 'Unknown error'));
+ }
 };
 $('importBackup').onclick=()=>{$('backupFile').value='';$('backupFile').click();};
 $('backupFile').onchange=()=>{
