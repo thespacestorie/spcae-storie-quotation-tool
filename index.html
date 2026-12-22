@@ -108,12 +108,11 @@ input,textarea,select{max-width:100%;min-width:0}
 </style>
 </head>
 <body>
-<header><div class="head"><div><div class="brand">SPACE STORIE</div><div class="sub">INTERIOR DESIGN · QUOTATION STUDIO</div></div><div class="pill">Mac + iPad Edition</div></div></header>
+<header><div class="head"><div><div class="brand">SPACE STORIE</div><div class="sub">INTERIOR DESIGN · QUOTATION STUDIO</div></div><div class="pill">iPad Edition</div></div></header>
 <main>
 <div class="tabs">
 <button class="tab active" data-tab="create">Create quotation</button>
 <button class="tab" data-tab="saved">Saved quotations</button>
-<button class="tab" data-tab="floorplan">Floor Plan & BOQ</button>
 <button class="tab" data-tab="materials">Material estimation</button>
 <button class="tab" data-tab="settings">Settings</button>
 </div>
@@ -172,6 +171,32 @@ input,textarea,select{max-width:100%;min-width:0}
 <div>
 <div class="card">
 <div class="row"><h2>03 · Quotation items</h2><span class="small muted" id="itemCount">0 items</span></div>
+<div id="finishTypeSummary" style="margin:12px 0">
+ <div class="card" style="padding:12px;margin-bottom:10px">
+  <div class="row"><strong>LAMINATE TOTALS</strong><span class="small muted" id="laminateGrandMeta">0 lines · ₹0</span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:9px">
+   <div class="metric"><div class="caption">BOX</div><div class="value" id="laminateBoxSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="laminateBoxMeta">0 lines · ₹0</div></div>
+   <div class="metric"><div class="caption">FRAME</div><div class="value" id="laminateFrameSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="laminateFrameMeta">0 lines · ₹0</div></div>
+   <div class="metric"><div class="caption">PANEL</div><div class="value" id="laminatePanelSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="laminatePanelMeta">0 lines · ₹0</div></div>
+  </div>
+ </div>
+ <div class="card" style="padding:12px;margin-bottom:10px">
+  <div class="row"><strong>ACRYLIC TOTALS</strong><span class="small muted" id="acrylicGrandMeta">0 lines · ₹0</span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:9px">
+   <div class="metric"><div class="caption">BOX</div><div class="value" id="acrylicBoxSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="acrylicBoxMeta">0 lines · ₹0</div></div>
+   <div class="metric"><div class="caption">FRAME</div><div class="value" id="acrylicFrameSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="acrylicFrameMeta">0 lines · ₹0</div></div>
+   <div class="metric"><div class="caption">PANEL</div><div class="value" id="acrylicPanelSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="acrylicPanelMeta">0 lines · ₹0</div></div>
+  </div>
+ </div>
+ <div class="card" style="padding:12px">
+  <div class="row"><strong>DUCO / PU TOTALS</strong><span class="small muted" id="ducoGrandMeta">0 lines · ₹0</span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:9px">
+   <div class="metric"><div class="caption">BOX</div><div class="value" id="ducoBoxSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="ducoBoxMeta">0 lines · ₹0</div></div>
+   <div class="metric"><div class="caption">FRAME</div><div class="value" id="ducoFrameSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="ducoFrameMeta">0 lines · ₹0</div></div>
+   <div class="metric"><div class="caption">PANEL</div><div class="value" id="ducoPanelSqft">0.00</div><div class="small muted">sq.ft.</div><div class="small muted" id="ducoPanelMeta">0 lines · ₹0</div></div>
+  </div>
+ </div>
+</div>
 <div id="itemsList" class="item-list"><div class="empty">No items added yet.<br>Enter dimensions to add your first item.</div></div>
 <div class="totalbar"><div class="muted small">CONSOLIDATED QUOTATION AMOUNT</div><div class="value" id="grandTotal">₹0</div><div class="muted small">Amount in INR</div></div>
 </div>
@@ -191,51 +216,6 @@ input,textarea,select{max-width:100%;min-width:0}
 </div>
 </section>
 
-<section class="panel" id="floorplan">
-<div class="card">
- <div class="row"><h2>Floor Plan & BOQ Studio</h2><span class="small muted">Mac + iPad</span></div>
- <p class="notice">Upload a floor plan for reference, enter room dimensions, and build measured furniture items. The uploaded plan preview is temporary; save the original plan separately with your project documents.</p>
- <div class="field"><label>Upload floor plan (PDF, JPG or PNG)</label><input id="fpUpload" type="file" accept="image/*,application/pdf"></div>
- <div id="fpPreview" class="notice" style="margin-top:8px">No floor plan selected.</div>
-</div>
-<div class="card">
- <h2>01 · Project standards</h2>
- <div class="grid">
-  <div class="field"><label>Ceiling height (ft)</label><input id="fpCeiling" type="number" step="0.1" value="9.5"></div>
-  <div class="field"><label>Kitchen layout</label><select id="fpKitchen"><option>L-shaped</option><option>Parallel</option><option>Straight</option><option>U-shaped</option></select></div>
-  <div class="field"><label>Kitchen finish</label><select id="fpKitchenFinish"><option>Acrylic</option><option>Laminate</option><option>PU / Duco</option></select></div>
-  <div class="field"><label>Bedroom finish</label><select id="fpBedroomFinish"><option>Laminate</option><option>Veneer polish</option><option>PU / Duco</option></select></div>
-  <div class="field"><label>Wardrobe main height (ft)</label><input id="fpWardrobeHeight" type="number" step="0.1" value="7.5"></div>
-  <div class="field"><label>Separate loft height (ft)</label><input id="fpLoftHeight" type="number" step="0.1" value="2"></div>
- </div>
- <button class="btn secondary block" id="fpSaveStandards" style="margin-top:10px">Save project standards</button>
-</div>
-<div class="card">
- <div class="row"><h2>02 · Room measurement schedule</h2><span class="small muted">Feet and inches</span></div>
- <p class="notice">Enter room length and width in feet. Area is calculated automatically. Add rooms not listed in the plan using the final row.</p>
- <div class="table-wrap"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th align="left">Room</th><th>Length (ft)</th><th>Width (ft)</th><th>Area (sq.ft.)</th></tr></thead><tbody id="fpRoomRows"></tbody></table></div>
- <div class="metric" style="margin-top:10px"><div class="caption">TOTAL ENTERED ROOM AREA</div><div class="value" id="fpTotalArea">0.00 sq.ft.</div></div>
-</div>
-<div class="card">
- <h2>03 · Add measured furniture to quotation</h2>
- <p class="notice">Enter actual furniture dimensions. Area = width × height ÷ 144. The rate is taken from your quotation pricing settings when available; you can edit it before adding.</p>
- <div class="grid">
-  <div class="field"><label>Room</label><select id="fpItemRoom"><option>Living</option><option>Drawing</option><option>Dining</option><option>Kitchen</option><option>Utility</option><option>Master bedroom</option><option>Kids bedroom</option><option>Guest bedroom</option><option>Pooja</option><option>Dress area</option><option>Store</option><option>Other</option></select></div>
-  <div class="field"><label>Item / category</label><select id="fpItemCategory"><option>Wardrobe</option><option>Modular Kitchen</option><option>TV Unit</option><option>Crockery Unit</option><option>Pooja Unit</option><option>Loft</option><option>Study Unit</option><option>Shoe Rack</option><option>False Ceiling</option><option>Panelling</option><option>Custom Item</option></select></div>
-  <div class="field"><label>Description</label><input id="fpItemDesc" placeholder="e.g. Master wardrobe main unit"></div>
-  <div class="field"><label>Finish</label><select id="fpItemFinish"><option>Laminate</option><option>Acrylic</option><option>Duco/Pu</option><option>Veneer</option></select></div>
-  <div class="field"><label>Item type</label><select id="fpItemType"><option>Box</option><option>Frame</option><option>Panel</option></select></div>
-  <div class="field"><label>Width (inches)</label><input id="fpItemWidth" type="number" step="0.1" min="0"></div>
-  <div class="field"><label>Height (inches)</label><input id="fpItemHeight" type="number" step="0.1" min="0"></div>
-  <div class="field"><label>Quantity</label><input id="fpItemQty" type="number" step="0.1" min="0.1" value="1"></div>
-  <div class="field"><label>Rate (₹ / sq.ft.)</label><input id="fpItemRate" type="number" step="0.01" min="0" placeholder="Enter rate"></div>
- </div>
- <div class="metric" style="margin-top:10px"><div class="row"><div><div class="caption">AREA PER UNIT</div><div class="value" id="fpItemArea">0.00 sq.ft.</div></div><div style="text-align:right"><div class="caption">LINE AMOUNT</div><div class="value" id="fpItemAmount">₹0</div></div></div></div>
- <button class="btn block" id="fpAddItem" style="margin-top:10px">＋ Add measured item to quotation</button>
- <button class="btn ghost block" id="fpAddCeiling" style="margin-top:8px">＋ Add room ceiling area as quotation item</button>
-</div>
-<div class="card"><h2>04 · Workflow notes</h2><p class="notice">Room dimensions are for planning only. Furniture dimensions must be verified on site. Floor-plan image analysis is not automatic in this version; use the plan as a visual reference and enter verified measurements manually. Saved BOQ items become part of the normal quotation and are included in its PDFs.</p></div>
-</section>
 <section class="panel" id="materials">
 <div class="card">
  <div class="row"><h2>05 · Material requirement & cost estimation</h2><span class="small muted" id="materialCount">0 materials</span></div>
@@ -317,7 +297,7 @@ input,textarea,select{max-width:100%;min-width:0}
 </section>
 </main>
 <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#183d30;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 6px 24px #0002;z-index:1000;display:none;max-width:90%;text-align:center;font-size:13px"></div>
-<div class="bottom"><div class="bottom-inner"><span id="autosaveStatus" class="small muted" role="status" aria-live="polite">Auto-save ready</span><button class="btn ghost" id="newQuote">＋ New quote</button><button class="btn secondary" id="saveQuote">Save quotation</button><button class="btn" id="customerPdf">Customer PDF</button><button class="btn" id="internalPdf">Internal PDF</button></div></div>
+<div class="bottom"><div class="bottom-inner"><span id="autosaveStatus" class="small muted" role="status" aria-live="polite">Auto-save ready</span><button class="btn ghost" id="newQuote">＋ New quote</button><button class="btn secondary" id="saveQuote">Save quotation</button><button class="btn" id="customerPdf">Customer PDF</button><button class="btn" id="internalPdf">Internal PDF</button><button class="btn secondary" id="agreementPdf">Generate Agreement</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 let items=[], currentId=null, quotes=[], editingItemIndex=null, insertBeforeIndex=null, materials=[];
@@ -357,6 +337,23 @@ function updatePreview(){$('areaPreview').innerHTML=area().toFixed(2)+' <span st
 function renderItems(){
  $('itemCount').textContent=items.length+' item'+(items.length===1?'':'s');
  $('grandTotal').textContent=fmt(items.reduce((s,x)=>s+x.amount,0));
+ const finishGroups=[
+  {name:'Laminate',prefix:'laminate',match:v=>String(v||'').toLowerCase()==='laminate'},
+  {name:'Acrylic',prefix:'acrylic',match:v=>String(v||'').toLowerCase()==='acrylic'},
+  {name:'Duco/Pu',prefix:'duco',match:v=>String(v||'').toLowerCase().replace(/\\s/g,'')==='duco/pu'}
+ ];
+ finishGroups.forEach(finish=>{
+  const finishItems=items.filter(x=>finish.match(x.finishType));
+  $(''+finish.prefix+'GrandMeta').textContent=finishItems.length+' lines · '+fmt(finishItems.reduce((sum,x)=>sum+(Number(x.amount)||0),0));
+  ['Box','Frame','Panel'].forEach(type=>{
+   const group=finishItems.filter(x=>String(x.itemType||'').toLowerCase()===type.toLowerCase());
+   const area=group.reduce((sum,x)=>sum+(Number(x.area)||0)*(Number(x.qty)||1),0);
+   const amount=group.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+   const prefix=finish.prefix+type;
+   $(prefix+'Sqft').textContent=area.toFixed(2);
+   $(prefix+'Meta').textContent=group.length+' lines · '+fmt(amount);
+  });
+ });
  $('itemsList').innerHTML=items.length?items.map((x,i)=>{const other=x.type==='other';const detail=other?`${x.qty} ${esc(x.unit||'Nos')} × ${fmt(x.rate)} per ${esc(x.unit||'unit')}`:`${x.width}″ × ${x.height}″ · Qty ${x.qty} · ${Number(x.area||0).toFixed(2)} sq.ft. × ${fmt(x.rate)}`;return `<div class="item-row"><div class="row"><strong>${esc(x.category)}${x.finishType?' · '+esc(x.finishType):''}${x.itemType?' · '+esc(x.itemType):''}${x.description?' · '+esc(x.description):''}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn secondary smallbtn" onclick="editItem(${i})">Edit</button><button class="btn ghost smallbtn" onclick="copyItem(${i})">Copy</button><button class="btn ghost smallbtn" onclick="insertBeforeItem(${i})">Insert before</button><button class="btn danger smallbtn" onclick="removeItem(${i})">Remove</button></div></div><div class="row small muted" style="margin-top:7px"><span>${detail}</span></div><div class="row" style="margin-top:7px"><span class="small muted">Line amount</span><strong>${fmt(x.amount)}</strong></div></div>`}).join(''):'<div class="empty">No items added yet.<br>Add measurement items or other items without dimensions.</div>';
 }
 function setItemActionMode(){
@@ -496,10 +493,10 @@ function updateOtherPreview(){const q=Number($('otherQty').value)||0,r=Number($(
 $('addOtherItem').onclick=()=>{const q=Number($('otherQty').value),r=Number($('otherRate').value);if(!(q>0)||!(r>=0)||$('otherRate').value===''){alert('Please enter a valid quantity and rate.');return;}const unit=$('otherUnit').value;saveItemToList({type:'other',category:$('otherCategory').value,description:$('otherDescription').value.trim(),qty:q,unit,rate:r,area:0,width:null,height:null,amount:q*r});$('otherDescription').value='';$('otherQty').value='1';$('otherRate').value='';updateOtherPreview();renderItems();};
 
 window.removeItem=i=>{items.splice(i,1);if(editingItemIndex===i)editingItemIndex=null;else if(editingItemIndex!==null&&editingItemIndex>i)editingItemIndex--;if(insertBeforeIndex!==null&&insertBeforeIndex>i)insertBeforeIndex--;setItemActionMode();renderItems();scheduleDraftSave();};
-function getData(){return {id:currentId||makeId(),quoteNo:$('quoteNo').value,date:$('quoteDate').value,customer:$('customer').value.trim(),customerPhone:$('customerPhone').value.trim(),customerEmail:$('customerEmail').value.trim(),validDays:Number($('validDays').value)||15,project:$('project').value.trim(),address:$('address').value.trim(),terms:$('terms').value.trim(),status:$('quoteStatus').value||'Draft',items:cloneData(items),materials:cloneData(materials),materialWastage:Number($('materialWastage').value)||0,materialOtherCost:Number($('materialOtherCost').value)||0,total:items.reduce((s,x)=>s+x.amount,0),business:{name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value},floorPlan:{standards:readFpStandards(),rooms:readFpRooms()},updatedAt:new Date().toISOString()};}
-function fill(d){applyFpData(d.floorPlan||null);editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('customerPhone').value=d.customerPhone||'';$('customerEmail').value=d.customerEmail||'';$('validDays').value=d.validDays??15;$('quoteStatus').value=d.status||'Draft';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);materials=cloneData(d.materials||[]);$('materialWastage').value=d.materialWastage??0;$('materialOtherCost').value=d.materialOtherCost??0;renderMaterials();if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
+function getData(){return {id:currentId||makeId(),quoteNo:$('quoteNo').value,date:$('quoteDate').value,customer:$('customer').value.trim(),customerPhone:$('customerPhone').value.trim(),customerEmail:$('customerEmail').value.trim(),validDays:Number($('validDays').value)||15,project:$('project').value.trim(),address:$('address').value.trim(),terms:$('terms').value.trim(),status:$('quoteStatus').value||'Draft',items:cloneData(items),materials:cloneData(materials),materialWastage:Number($('materialWastage').value)||0,materialOtherCost:Number($('materialOtherCost').value)||0,total:items.reduce((s,x)=>s+x.amount,0),business:{name:$('businessName').value,phone:$('businessPhone').value,address:$('businessAddress').value,contact:$('businessContact').value},updatedAt:new Date().toISOString()};}
+function fill(d){editingItemIndex=null;insertBeforeIndex=null;setItemActionMode();currentId=d.id;$('quoteNo').value=d.quoteNo||makeQuoteNo();$('quoteDate').value=d.date||today();$('customer').value=d.customer||'';$('customerPhone').value=d.customerPhone||'';$('customerEmail').value=d.customerEmail||'';$('validDays').value=d.validDays??15;$('quoteStatus').value=d.status||'Draft';$('project').value=d.project||'';$('address').value=d.address||'';$('terms').value=d.terms||'';items=cloneData(d.items||[]);materials=cloneData(d.materials||[]);$('materialWastage').value=d.materialWastage??0;$('materialOtherCost').value=d.materialOtherCost??0;renderMaterials();if(d.business){$('businessName').value=d.business.name||'SPACE STORIE';$('businessPhone').value=d.business.phone||'';$('businessAddress').value=d.business.address||'';$('businessContact').value=d.business.contact||'';}renderItems();}
 function resetQuote(){currentId=null;$('quoteNo').value=makeQuoteNo();$('quoteDate').value=today();$('customer').value='';$('customerPhone').value='';$('customerEmail').value='';$('validDays').value=15;$('quoteStatus').value='Draft';$('project').value='';$('address').value='';$('terms').value='';items=[];materials=[];$('materialWastage').value=0;$('materialOtherCost').value=0;renderItems();renderMaterials();}
-function openTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='saved')renderSaved();if(name==='materials')renderMaterials();if(name==='floorplan')renderFpRooms();}
+function openTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='saved')renderSaved();if(name==='materials')renderMaterials();}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
 
 const STORE_KEY='spaceStorieQuotes.v1';
@@ -533,19 +530,6 @@ async function deleteQuote(id){
  try{localStorage.setItem(STORE_KEY,JSON.stringify(allQuotesFallback().filter(q=>q.id!==id)));}catch(e){}
 }
 
-const fpRoomDefaults=[['Living',11.75,11.5],['Drawing',13.5,11.5],['Dining',12.3958,15.5],['Master bedroom',16,12],['Kids bedroom',12,11],['Guest bedroom',12.25,11],['Kitchen',13.0417,8],['Utility',7.75,4],['Dress area',5.5,8],['Store',5,3.625],['Pooja',0,0],['Passage / other',0,0]];
-let fpRooms=fpRoomDefaults.map(r=>({name:r[0],length:r[1],width:r[2]}));
-function readFpStandards(){return {ceiling:num('fpCeiling')||9.5,kitchen:$('fpKitchen').value,kitchenFinish:$('fpKitchenFinish').value,bedroomFinish:$('fpBedroomFinish').value,wardrobeHeight:num('fpWardrobeHeight')||7.5,loftHeight:num('fpLoftHeight')||2};}
-function readFpRooms(){return fpRooms.map((r,i)=>({name:r.name,length:Number($('fprl'+i)?.value??r.length)||0,width:Number($('fprw'+i)?.value??r.width)||0}));}
-function applyFpData(data){if(data?.standards){const x=data.standards;[['fpCeiling','ceiling'],['fpKitchen','kitchen'],['fpKitchenFinish','kitchenFinish'],['fpBedroomFinish','bedroomFinish'],['fpWardrobeHeight','wardrobeHeight'],['fpLoftHeight','loftHeight']].forEach(([id,k])=>{if($(id)&&x[k]!=null)$(id).value=x[k];});}if(data?.rooms?.length)fpRooms=data.rooms.map(x=>({name:x.name,length:x.length,width:x.width}));renderFpRooms();}
-function renderFpRooms(){if(!$('fpRoomRows'))return;$('fpRoomRows').innerHTML=fpRooms.map((r,i)=>`<tr><td style="padding:6px 3px;min-width:115px"><input aria-label="Room name" value="${esc(r.name)}" onchange="fpRenameRoom(${i},this.value)" style="min-width:105px;padding:8px"></td><td style="padding:6px 3px"><input id="fprl${i}" type="number" min="0" step="0.01" value="${r.length||''}" oninput="fpUpdateArea()" style="width:88px;padding:8px"></td><td style="padding:6px 3px"><input id="fprw${i}" type="number" min="0" step="0.01" value="${r.width||''}" oninput="fpUpdateArea()" style="width:88px;padding:8px"></td><td id="fpra${i}" style="text-align:right;padding:6px 3px;white-space:nowrap">${(r.length*r.width).toFixed(2)}</td></tr>`).join('');fpUpdateArea();}
-window.fpRenameRoom=(i,v)=>{fpRooms[i].name=v;};window.fpUpdateArea=()=>{let total=0;fpRooms.forEach((r,i)=>{const l=Number($('fprl'+i)?.value)||0,w=Number($('fprw'+i)?.value)||0,a=l*w;total+=a;if($('fpra'+i))$('fpra'+i).textContent=a.toFixed(2);});if($('fpTotalArea'))$('fpTotalArea').textContent=total.toFixed(2)+' sq.ft.';};
-$('fpSaveStandards').onclick=()=>{scheduleDraftSave();showToast('Project standards saved with this quotation');};
-$('fpUpload').onchange=()=>{const f=$('fpUpload').files[0];if(!f)return;const box=$('fpPreview');if(f.type==='application/pdf'){box.textContent='Selected PDF: '+f.name+' · Keep the original PDF with your project files; this app stores the filename only.';}else{const url=URL.createObjectURL(f);box.innerHTML=`<div class="small">${esc(f.name)}</div><img src="${url}" alt="Floor plan preview" style="display:block;max-width:100%;max-height:420px;object-fit:contain;margin-top:8px;border:1px solid var(--line);border-radius:10px">`;}};
-function fpPreviewCalc(){const w=num('fpItemWidth'),h=num('fpItemHeight'),q=num('fpItemQty'),r=num('fpItemRate'),a=w*h/144;$('fpItemArea').textContent=a.toFixed(2)+' sq.ft.';$('fpItemAmount').textContent=fmt(a*q*r);}
-['fpItemWidth','fpItemHeight','fpItemQty','fpItemRate'].forEach(id=>$(id).addEventListener('input',fpPreviewCalc));
-$('fpAddItem').onclick=()=>{const w=num('fpItemWidth'),h=num('fpItemHeight'),q=num('fpItemQty'),r=num('fpItemRate');if(!(w>0&&h>0&&q>0)||$('fpItemRate').value===''){alert('Enter valid width, height, quantity and rate.');return;}const room=$('fpItemRoom').value;items.push({category:$('fpItemCategory').value,description:('['+room+'] '+$('fpItemDesc').value.trim()).trim(),finishType:$('fpItemFinish').value,itemType:$('fpItemType').value,width:w,height:h,qty:q,rate:r,area:w*h/144,amount:w*h/144*q*r});renderItems();scheduleDraftSave();showToast('Measured item added to quotation');};
-$('fpAddCeiling').onclick=()=>{const room=$('fpItemRoom').value;const r=Number(prompt('Enter ceiling rate per sq.ft. (₹):',''));if(!Number.isFinite(r)||r<0)return;const found=fpRooms.find(x=>x.name.toLowerCase()===room.toLowerCase());const area=found?Number(found.length)*Number(found.width):0;if(!(area>0)){alert('Enter room length and width in Floor Plan & BOQ first.');return;}items.push({type:'other',category:'False Ceiling',description:'['+room+'] False ceiling',qty:area,unit:'Sq.ft.',rate:r,area:0,width:null,height:null,amount:area*r});renderItems();scheduleDraftSave();showToast('Ceiling item added to quotation');};
 $('saveQuote').onclick=async()=>{if(!$('customer').value.trim()||!$('project').value.trim()){showToast('Enter customer and project name');return;}if(!items.length&&!materials.length){showToast('Add at least one quotation item or material');return;}let d=getData();currentId=d.id;await putQuote(d);showToast('Quotation saved');};
 async function renderSaved(){
  let list=await allQuotes();
@@ -589,6 +573,55 @@ function printDoc(kind){
  printWindow.document.close();
 }
 $('customerPdf').onclick=()=>printDoc('customer');$('internalPdf').onclick=()=>printDoc('internal');
+
+function generateAgreement(){
+ if(!$('customer').value.trim()||!$('project').value.trim()||!items.length){
+  alert('Enter customer and project details and add quotation items before generating the agreement.');
+  return;
+ }
+ const d=getData(),business=d.business||{},agreementDate=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+ const clauses=(d.terms||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const findTerm=(label)=>clauses.find(x=>new RegExp(label,'i').test(x))||'';
+ const payment=findTerm('payment')||'Payment schedule and instalments shall be as mutually agreed in writing and recorded in the approved quotation or its written addendum.';
+ const timeline=findTerm('timeline')||'The project timeline shall be mutually confirmed after design, material and site approvals and receipt of the agreed advance.';
+ const warranty=findTerm('warranty')||'Space Storie provides a one-year workmanship warranty from the date of handover for defects directly arising from its workmanship or installation. Manufacturer warranties for materials and hardware are subject to the respective manufacturer terms. Damage due to misuse, water leakage, seepage, normal wear and tear or unauthorised changes is excluded.';
+ const exclusions=findTerm('exclusion')||'Civil work, electrical work, plumbing, appliances, transport, unloading and any work not specifically listed in Annexure A are excluded unless expressly included in the approved quotation or separately approved in writing.';
+ const scopeItems=items.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.category)}</b>${x.description?'<br><small>'+esc(x.description)+'</small>':''}</td><td>${esc(x.finishType||'—')}</td><td>${esc(x.itemType||'—')}</td></tr>`).join('');
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Interior Work Agreement ${esc(d.quoteNo)}</title><style>
+ @page{size:A4;margin:17mm 18mm}*{box-sizing:border-box}body{font:11px/1.58 Arial,Helvetica,sans-serif;color:#29352f;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #ed3c79;padding-bottom:13px}.brand{font-size:25px;font-weight:800;letter-spacing:1.8px;color:#183d30}.tag{font-size:9px;letter-spacing:2.4px;color:#77847d;margin-top:4px}.doc{font-size:17px;font-weight:800;letter-spacing:1px;color:#183d30;text-align:right}.ref{font-size:10px;color:#68756e;text-align:right;margin-top:5px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:20px 0 17px;padding:13px;background:#f7faf7;border:1px solid #e2e9e3;border-radius:7px}.meta div{min-height:34px}.label{font-size:8px;font-weight:700;letter-spacing:1.2px;color:#7b8980;text-transform:uppercase}.value{font-size:11px;font-weight:600;margin-top:3px;overflow-wrap:anywhere}.intro{margin:15px 0}.clause{margin:13px 0;break-inside:avoid}.clause h3{font-size:11px;color:#183d30;margin:0 0 4px}.clause p{margin:0;white-space:pre-wrap}.scope{width:100%;border-collapse:collapse;margin:9px 0 14px}.scope th{background:#183d30;color:#fff;text-align:left;font-size:9px;padding:7px}.scope td{border-bottom:1px solid #e4eae5;padding:7px;font-size:10px;vertical-align:top}.amount{font-size:17px;font-weight:800;color:#183d30;background:#f5f8f5;border-left:3px solid #ed3c79;padding:11px 13px;margin:8px 0}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin-top:38px;break-inside:avoid}.sigline{border-top:1px solid #89968e;margin-top:38px;padding-top:6px}.annex{margin-top:25px;padding:12px;border:1px solid #e2e9e3;background:#fafcfb;border-radius:6px;break-inside:avoid}.foot{border-top:1px solid #e3e9e4;margin-top:28px;padding-top:9px;color:#89948d;font-size:8px;display:flex;justify-content:space-between}.printbar{text-align:center;margin:18px 0}.printbar button{background:#183d30;color:white;border:0;border-radius:7px;padding:11px 18px;font-weight:700;cursor:pointer}@media print{.printbar{display:none}.clause,.signatures,.annex{break-inside:avoid}}</style></head><body>
+ <div class="head"><div><div class="brand">SPACE STORIE</div><div class="tag">CONCEPTS &amp; DESIGNS</div></div><div><div class="doc">INTERIOR WORK AGREEMENT</div><div class="ref">Quotation ${esc(d.quoteNo)}</div></div></div>
+ <div class="meta">
+  <div><div class="label">Customer</div><div class="value">${esc(d.customer)}</div></div>
+  <div><div class="label">Project</div><div class="value">${esc(d.project)}</div></div>
+  <div><div class="label">Project address</div><div class="value">${esc(d.address||'To be confirmed')}</div></div>
+  <div><div class="label">Customer contact</div><div class="value">${esc(d.customerPhone||'—')}${d.customerEmail?' · '+esc(d.customerEmail):''}</div></div>
+  <div><div class="label">Quotation reference</div><div class="value">${esc(d.quoteNo)} dated ${esc(d.date)}</div></div>
+  <div><div class="label">Agreement date</div><div class="value">____________________________</div></div>
+ </div>
+ <p class="intro">This agreement is made between <b>${esc(business.name||'Space Storie – Concepts & Designs')}</b> (Service Provider) and the above-named customer(s) for the interior works at the project address stated above.</p>
+ <div class="clause"><h3>1. Scope of Work</h3><p>Space Storie will carry out the interior works listed in the approved quotation. The detailed items, descriptions, finish types, item types, dimensions, quantities and pricing are as stated in the customer quotation attached as <b>Annexure A</b>.</p>
+ <table class="scope"><thead><tr><th>#</th><th>Item / Description</th><th>Finish</th><th>Item Type</th></tr></thead><tbody>${scopeItems}</tbody></table></div>
+ <div class="clause"><h3>2. Contract Amount</h3><div class="amount">${fmt(d.total)}</div><p>The contract amount is the total stated in the approved quotation referenced above. Any approved additions or changes will be charged separately.</p></div>
+ <div class="clause"><h3>3. Materials and Finish</h3><p>Materials, brands, specifications and finishes will be as mentioned in the approved quotation. Final colours, laminate shades, textures and finishes shall be approved by the customer before production.</p></div>
+ <div class="clause"><h3>4. Payment</h3><p>${esc(payment)}</p><p>Payments for approved additional work shall be charged separately as agreed in writing.</p></div>
+ <div class="clause"><h3>5. Project Timeline</h3><p>${esc(timeline)}</p></div>
+ <div class="clause"><h3>6. Changes and Additional Work</h3><p>Any change in design, size, material or scope after approval, and any work not included in Annexure A, will be treated as additional work. Space Storie will inform the customer of the additional cost and any time impact and obtain approval before proceeding.</p></div>
+ <div class="clause"><h3>7. Exclusions</h3><p>${esc(exclusions)}</p></div>
+ <div class="clause"><h3>8. Warranty</h3><p>${esc(warranty)}</p></div>
+ <div class="clause"><h3>9. Inspection and Handover</h3><p>The customer may inspect the work during execution and at completion. Any agreed pending or rectification items will be recorded and attended to within a reasonable time. The handover date will be recorded by both parties.</p></div>
+ <div class="clause"><h3>10. Agreement and Changes</h3><p>This agreement and the attached quotation form the understanding between both parties. Any change to these terms must be confirmed in writing and accepted by both parties. Both parties agree to communicate and resolve concerns amicably.</p></div>
+ <div class="clause"><h3>11. Acceptance and Signatures</h3><p>By signing below, both parties confirm that they have read and agreed to the above terms and the attached quotation.</p></div>
+ <div class="signatures"><div><b>FOR SPACE STORIE</b><div class="sigline">Name: ______________________________</div><div class="sigline">Signature: __________________________</div><div class="sigline">Date: ______________________________</div></div><div><b>CUSTOMER(S)</b><div class="sigline">Name: ______________________________</div><div class="sigline">Signature: __________________________</div><div class="sigline">Date: ______________________________</div></div></div>
+ <div class="annex"><b>ANNEXURE A – CUSTOMER QUOTATION ${esc(d.quoteNo)}</b><p style="margin:5px 0 0">Attach the complete customer quotation ${esc(d.quoteNo)} dated ${esc(d.date)} to this agreement. The quotation contains the detailed scope, dimensions, quantities, finish specifications and pricing and forms part of this agreement.</p></div>
+ <div class="foot"><span>SPACE STORIE | ${esc(d.quoteNo)}</span><span>INTERIOR WORK AGREEMENT</span></div>
+ <div class="printbar"><button onclick="window.print()">Print / Save as PDF</button></div>
+ </body></html>`;
+ const w=window.open('about:blank','_blank');
+ if(!w){alert('Agreement window was blocked. Allow pop-ups for this website and try again.');return;}
+ w.document.open();w.document.write(html);w.document.close();
+}
+
+$('agreementPdf').onclick=generateAgreement;
 $('exportBackup').onclick=async()=>{
  let url='';
  try{
@@ -649,7 +682,7 @@ $('backupFile').onchange=()=>{
  };
  reader.onerror=()=>alert('Could not read the selected backup file.');reader.readAsText(file);
 };
-renderCategories();loadSettings();loadFinishRates();resetQuote();renderFpRooms();applyFinishRate();updatePreview();setItemActionMode();renderMaterials();setupDraftAutosave();offerDraftRestore();
+renderCategories();loadSettings();loadFinishRates();resetQuote();applyFinishRate();updatePreview();setItemActionMode();renderMaterials();setupDraftAutosave();offerDraftRestore();
 // Warm the local database and migrate any existing browser-saved quotations.
 allQuotes().then(()=>console.info('Space Storie local database ready')).catch(()=>{});
 
